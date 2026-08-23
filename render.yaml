@@ -2,10 +2,10 @@
 # Documentation: https://render.com/docs/blueprint-spec
 
 services:
-  # Executive Portfolio Full-Stack Web Service
+  # Unified Full-Stack Node Web Service (Express Backend + React SPA)
   - type: web
     name: executive-portfolio
-    runtime: node
+    env: node
     region: singapore
     plan: free
     buildCommand: npm run build
@@ -22,3 +22,11 @@ services:
         sync: false
       - key: CLIENT_ORIGIN
         sync: false
+
+  # Optional: Standalone Frontend Static Site deployment example
+  # (Render uses 'type: web' with 'env: static' for static sites)
+  # - type: web
+  #   name: portfolio-frontend
+  #   env: static
+  #   buildCommand: npm run build --prefix client
+  #   staticPublishPath: ./client/dist
