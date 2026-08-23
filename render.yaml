@@ -1,0 +1,24 @@
+# Render Infrastructure-as-Code (Blueprint) Specification
+# Documentation: https://render.com/docs/blueprint-spec
+
+services:
+  # Executive Portfolio Full-Stack Web Service
+  - type: web
+    name: executive-portfolio
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm run build
+    startCommand: npm start
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false

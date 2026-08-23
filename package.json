@@ -1,0 +1,12 @@
+{
+  "name": "resume-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack Executive Portfolio Application with React client and Express backend",
+  "scripts": {
+    "build": "npm install --prefix server && npm install --prefix client && npm run build --prefix client",
+    "start": "node server/src/index.js",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client"
+  }
+}
