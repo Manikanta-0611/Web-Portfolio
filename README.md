@@ -25,7 +25,7 @@ npm run dev:server
 In a second terminal at the root, run `npm run dev:client`. Visit [localhost:5173](http://localhost:5173). [Vite](client/vite.config.js) forwards `/api` requests to port 5000. Check [the health endpoint](http://localhost:5000/api/health) if the form cannot reach Express.
 
 > [!NOTE]
-> Without Supabase credentials the server logs submissions and returns a mock success response. Use sample data. A successful response in this mode does not save a message or send email.
+> Without Supabase settings the site stays available and the form returns HTTP 503. It keeps unsent text in the form.
 
 ## Test the contact API
 
@@ -40,7 +40,7 @@ The form expects a name of 2–100 characters, a valid email, an optional subjec
 }
 ```
 
-The API returns HTTP 400 for validation errors, 200 for an accepted submission and 500 for a database or server failure.
+The API returns HTTP 400 for validation errors, 200 for an accepted submission and 502 for a rejected insert, 503 for missing configuration and 500 for an unexpected failure.
 
 <details>
 <summary>Enable Supabase storage</summary>
@@ -59,9 +59,7 @@ create table if not exists public.contacts (
 alter table public.contacts enable row level security;
 ```
 
-Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` in the server environment. For `npm run dev:server`, use [server/.env.example](server/.env.example) as a guide for `server/.env`. Restart Express after changing the settings.
-
-The contact route chains `.insert(...).select()`. A write-only policy cannot return the inserted row. Before accepting real submissions, use a server-side write path that can return only the intended data or remove the returned-row dependency. Keep contact records private. Test with fictional data and confirm the row appears in Supabase.
+Set `SUPABASE_URL` and a backend-only `SUPABASE_SECRET_KEY` in the server environment. Never put this key in Vite. Alternatively, `SUPABASE_ANON_KEY` requires an insert policy on the table. Keep reads private. Restart Express after configuration. The health endpoint reports whether a client is configured. Only a successful insert confirms storage.
 
 </details>
 

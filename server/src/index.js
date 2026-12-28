@@ -40,6 +40,7 @@ app.use(express.urlencoded({ extended: true }));
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     status: 'online',
+    contactConfigured: Boolean(require('./config/supabase').supabase),
     timestamp: new Date().toISOString(),
     service: 'Executive Portfolio Backend Service'
   });

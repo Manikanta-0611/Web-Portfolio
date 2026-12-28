@@ -51,52 +51,21 @@ router.post('/', validateContactInput, async (req, res) => {
     const { name, email, message, subject } = req.body;
     const createdAt = new Date().toISOString();
 
-    // 2. Insert into Supabase database if configured
-    if (supabase) {
-      const { data, error } = await supabase
-        .from('contacts')
-        .insert([
-          {
-            name,
-            email,
-            subject: subject || 'Portfolio Contact Form Submission',
-            message,
-            created_at: createdAt
-          }
-        ])
-        .select();
-
-      if (error) {
-        console.error('❌ Supabase Database Error:', error);
-        return res.status(500).json({
-          success: false,
-          message: 'Failed to record contact message in database.',
-          error: error.message
-        });
-      }
-
-      console.log('✅ Contact form saved to Supabase:', data);
-      return res.status(200).json({
-        success: true,
-        message: 'Thank you for your message! I will get back to you shortly.',
-        data: data[0]
-      });
-    } else {
-      // Offline / Mock fallback for local testing without Supabase API keys
-      console.log('ℹ️ [Mock Mode] Received contact submission:', { name, email, subject, message, createdAt });
-      return res.status(200).json({
-        success: true,
-        message: 'Thank you for your message! (Simulated submission - configure SUPABASE_URL in server/.env for production persistence).',
-        data: { id: 'mock-id-' + Date.now(), name, email, subject, message, created_at: createdAt }
-      });
+    if (!supabase) {
+      return res.status(503).json({ success: false, message: 'Contact storage is unavailable. Please try again later.' });
     }
-  } catch (err) {
-    console.error('❌ Internal Server Error:', err);
-    return res.status(500).json({
-      success: false,
-      message: 'An unexpected internal server error occurred.',
-      error: err.message
-    });
+    // A successful insert is enough. Never request read access to private messages.
+    const { error } = await supabase.from('contacts').insert([{
+      name, email, subject: subject || 'Portfolio Contact Form Submission',
+      message, created_at: createdAt
+    }]);
+    if (error) {
+      console.error('Contact storage rejected the insert', error.code);
+      return res.status(502).json({ success: false, message: 'Message not saved. Please try again later.' });
+    }
+    return res.json({ success: true, message: 'Thank you! Your message has been saved.' });
+  } catch {
+    return res.status(500).json({ success: false, message: 'Message not saved. Please try again later.' });
   }
 });
 
