@@ -71,6 +71,6 @@ app.use((req, res) => {
 });
 
 // Start Express Server
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 Executive Portfolio Express Server running on port ${PORT}`);
 });
